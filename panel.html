@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#060d17">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
   :root{
     --bg:#060d17;
@@ -42,8 +42,10 @@
     line-height:1.55;
     -webkit-font-smoothing:antialiased;
   }
+  body{position:relative;}
+  /* Izgara sadece sayfa başında; fixed + maske eski bilgisayarlarda kaydırmayı yavaşlatıyordu. */
   body::before{
-    content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    content:"";position:absolute;top:0;left:0;right:0;height:100vh;z-index:-1;pointer-events:none;
     background-image:
       linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
       linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
@@ -136,9 +138,7 @@
   .role.admin{color:var(--gold);border-color:rgba(255,211,138,.4);}
   .tabs{
     position:sticky;top:0;z-index:30;
-    background:rgba(6,13,23,.88);
-    backdrop-filter:blur(16px) saturate(140%);
-    -webkit-backdrop-filter:blur(16px) saturate(140%);
+    background:rgba(6,13,23,.97);
     border-bottom:1px solid var(--stroke);
   }
   .tabs .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none;}
@@ -167,6 +167,7 @@
   .search{position:relative;}
   .search svg{position:absolute;left:14px;top:50%;width:17px;height:17px;transform:translateY(-50%);color:var(--muted-2);pointer-events:none;}
   .search input{width:280px;border-radius:999px;padding:10px 16px 10px 40px;}
+  .sort{width:auto;border-radius:999px;padding:10px 34px 10px 16px;font-size:.9rem;font-weight:700;}
 
   /* ---------- Kategori ---------- */
   .cat{margin-bottom:40px;}
@@ -276,7 +277,7 @@
     padding:0;border:none;background:transparent;color:var(--text);
   }
   dialog.narrow{width:min(520px,calc(100vw - 24px));}
-  dialog::backdrop{background:rgba(2,6,12,.72);backdrop-filter:blur(4px);}
+  dialog::backdrop{background:rgba(2,6,12,.8);}
   .dlg{
     display:flex;flex-direction:column;max-height:calc(100dvh - 24px);
     background:var(--bg-3);border:1px solid var(--stroke-2);border-radius:var(--radius);overflow:hidden;
@@ -348,7 +349,6 @@
   .sum-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px dashed var(--stroke);font-size:.93rem;}
   .sum-line span{color:var(--muted);}
   .sum-line b{white-space:nowrap;font-variant-numeric:tabular-nums;}
-  .sum-line.minus b{color:var(--ok);}
   .sum-line.warn b{color:#ffc1a6;}
   .sum-inc{font-size:.84rem;color:var(--muted);}
   .sum-inc b{color:var(--ok);font-weight:700;}
@@ -358,10 +358,9 @@
   .calc-bar{display:none;}
   .calc-link{align-self:flex-start;}
   .ek-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 110px auto;gap:8px;align-items:center;margin-bottom:8px;}
-  .eski-row{display:grid;grid-template-columns:110px auto 110px auto;gap:8px;align-items:center;margin-bottom:8px;justify-content:start;}
   .konum-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 16px;margin-bottom:14px;}
   .konum-row{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px;align-items:center;font-size:.92rem;font-weight:600;}
-  .ek-row input,.eski-row input,.konum-row input{padding:8px 10px;}
+  .ek-row input,.konum-row input{padding:8px 10px;}
   @media (max-width:900px){
     .calc-grid{grid-template-columns:1fr;}
     .calc-sum{position:static;}
@@ -369,7 +368,7 @@
       display:flex;align-items:center;justify-content:space-between;gap:12px;
       position:sticky;bottom:0;z-index:20;margin:14px -14px 0;
       padding:12px 16px calc(12px + env(safe-area-inset-bottom));
-      background:rgba(10,21,34,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+      background:rgba(10,21,34,.98);
       border-top:1px solid var(--stroke-2);
     }
     .calc-bar.off{visibility:hidden;}
@@ -393,7 +392,8 @@
     .wrap{padding:0 14px;}
     .head h1{font-size:1.45rem;}
     .tools{width:100%;}
-    .search{flex:1 1 0;min-width:0;}
+    .search{flex:1 1 100%;min-width:0;}
+    .sort{flex:1 1 0;min-width:0;}
     .search input{width:100%;}
     #addBtn{flex:1 1 100%;order:3;}
     .include{grid-template-columns:1fr;padding:14px 16px;}
@@ -510,6 +510,11 @@
           <svg><use href="#i-search"/></svg>
           <input type="search" id="search" placeholder="Marka, model veya kW ara…" aria-label="Ara" autocomplete="off">
         </div>
+        <select class="sort" id="sort" aria-label="Sıralama">
+          <option value="marka">Markaya göre</option>
+          <option value="artan">Ucuzdan pahalıya</option>
+          <option value="azalan">Pahalıdan ucuza</option>
+        </select>
         <button class="btn" id="reloadBtn" type="button">Yenile</button>
         <button class="btn primary" id="addBtn" type="button" hidden>+ Ürün ekle</button>
       </div>
@@ -614,10 +619,12 @@
       <button class="btn small ghost" id="ekAddBtn" type="button">+ Soru ekle</button>
 
       <div class="sec" style="margin-top:18px">
-        <h4>Eski kombi değeri</h4>
-        <p class="hint">Çalışan bu aralıklardan birini seçer; seçilen tutar toplamdan düşülür ve sonuç aralık olarak gösterilir.</p>
-        <div id="eskiRows"></div>
-        <button class="btn small ghost" id="eskiAddBtn" type="button">+ Aralık ekle</button>
+        <h4>Eski kombi alınmazsa</h4>
+        <p class="hint">Listedeki fiyatlar eski kombinin alınacağı varsayımıyla verilir. Eski kombi alınmayacaksa bu tutar toplama eklenir.</p>
+        <div class="field" style="max-width:200px">
+          <label for="cEskiAlinmaz">Eklenecek tutar (₺)</label>
+          <input id="cEskiAlinmaz" inputmode="decimal" autocomplete="off" placeholder="0">
+        </div>
       </div>
 
       <div class="sec" style="margin-top:18px">
@@ -739,7 +746,7 @@
     { id: "isipompasi", ad: "Isı Pompası", kapasite: "alan", guc: "Güç (kW)" },
     { id: "klima", ad: "Klima", kapasite: "btu", guc: "Kapasite (BTU/h)" },
     { id: "sofben", ad: "Şofben & Termosifon", guc: "Kapasite (lt / kW)" },
-    { id: "panel", ad: "Panel & Havlupan" },
+    { id: "panel", ad: "Petek & Havlupan" },
     { id: "soba", ad: "Soba", guc: "Güç (kW)" },
     { id: "radyant", ad: "Radyant & Sıcak Hava", guc: "Güç (kW)" },
     { id: "yerden", ad: "Yerden Isıtma" }
@@ -758,9 +765,10 @@
       ["Çekmeköy", 1500], ["Esenler", 500], ["Esenyurt", 1250], ["Eyüpsultan", 250], ["Fatih", 0],
       ["Gaziosmanpaşa", 500], ["Güngören", 500], ["Kadıköy", 750], ["Kağıthane", 500], ["Kartal", 1750],
       ["Küçükçekmece", 750], ["Maltepe", 1500], ["Pendik", 2000], ["Sancaktepe", 1750], ["Sarıyer", 1000],
-      ["Silivri", 3250], ["Sultanbeyli", 2000], ["Sultangazi", 750], ["Şile", 3750], ["Şişli", 250],
+      ["Silivri", 3250], ["Sultanbeyli", 2000], ["Sultangazi", 1250], ["Şile", 3750], ["Şişli", 250],
       ["Tuzla", 2500], ["Ümraniye", 1250], ["Üsküdar", 750], ["Zeytinburnu", 250]].map(([ad, ucret]) => ({ ad, ucret })),
-    eskiKombi: [{ min: 1000, max: 1500 }, { min: 1500, max: 2000 }, { min: 2000, max: 2500 }],
+    // Listedeki fiyatlar eski kombinin alınacağı varsayımıyla; alınmayacaksa bu tutar eklenir.
+    eskiAlinmaz: 2500,
     ekler: [
       { id: "baca", soru: "Baca uzatması gerekiyor mu?", ad: "Baca uzatması", fiyat: 1500 },
       { id: "flex", soru: "Ocak flex'i eski tip mi?", ad: "Ocak flex'i değişimi", fiyat: 1000 },
@@ -1004,7 +1012,7 @@
       kayit: d.kayit,
       kur: d.kur,
       kategoriler: d.kategoriler,
-      hesaplayici: d.hesaplayici || VARSAYILAN_HESAP,
+      hesaplayici: d.hesaplayici || null,
       urunler: d.urunler.map((p) => ({
         id: p.id, kat: p.kat, marka: p.marka, model: p.model,
         garanti: p.garanti, ozellikler: p.ozellikler, guncellendi: p.guncellendi,
@@ -1122,6 +1130,7 @@
     $("loginError").textContent = "";
     $("listError").textContent = "";
     $("loginBtn").disabled = true;
+    $("loginBtn").textContent = "Giriş yapılıyor…";
     try {
       await login(toUser($("username").value), $("password").value);
       $("password").value = "";
@@ -1134,6 +1143,7 @@
       else $("loginError").textContent = err.message;
     } finally {
       $("loginBtn").disabled = false;
+      $("loginBtn").textContent = "Giriş";
     }
   });
 
@@ -1353,7 +1363,22 @@
       (db.kayit ? ` · Son güncelleme: ${dtFull.format(new Date(db.kayit))}` : "");
   }
 
-  $("search").addEventListener("input", render);
+  let searchTimer = 0;
+  $("search").addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(render, 180);
+  });
+
+  // Sıralama tercihi bu tarayıcıda hatırlanır.
+  const SORT_KEY = "eksen-panel-siralama";
+  let sortMode = localStorage.getItem(SORT_KEY) || "marka";
+  if (![...$("sort").options].some((o) => o.value === sortMode)) sortMode = "marka";
+  $("sort").value = sortMode;
+  $("sort").addEventListener("change", () => {
+    sortMode = $("sort").value;
+    localStorage.setItem(SORT_KEY, sortMode);
+    render();
+  });
 
   function kategoriSection(k, list, searching) {
     const sec = el("section", "cat");
@@ -1378,6 +1403,24 @@
 
     if (!list.length) {
       sec.append(el("div", "empty glass", isPatron() ? "Bu türde ürün yok. “+ Ürün ekle” ile ekleyebilirsiniz." : "Bu türde ürün yok."));
+      return sec;
+    }
+
+    if (sortMode !== "marka") {
+      // Fiyatı olmayanlar her iki yönde de sona gider.
+      const dir = sortMode === "azalan" ? -1 : 1;
+      const fiyat = new Map(list.map((p) => [p, minPrice(p)]));
+      const ps = [...list].sort((a, b) => {
+        const x = fiyat.get(a), y = fiyat.get(b);
+        if (x === y) return trSort(a.marka, b.marka) || trSort(a.model, b.model);
+        if (x === Infinity) return 1;
+        if (y === Infinity) return -1;
+        return (x - y) * dir;
+      });
+      const grid = el("div", "grid");
+      grid.style.marginTop = "18px";
+      for (const p of ps) grid.append(card(p));
+      sec.append(grid);
       return sec;
     }
 
@@ -1588,9 +1631,10 @@
 
   // ---------- Tahmini fiyat hesaplayıcı ----------
   // Seçimler sadece bu ekranda tutulur, kaydedilmez.
-  const calc = { urunId: null, varyantId: null, odeme: "nakit", konum: "Fatih", eski: -1, ekler: {} };
+  const calc = { urunId: null, varyantId: null, odeme: "nakit", konum: "Fatih", eskiAlinacak: true, ekler: {} };
   const hesapAyar = () => db.hesaplayici || VARSAYILAN_HESAP;
-  const aralikTL = (a, b) => (a === b ? fmtTL(a) : `${fmtNum(a, 0)} – ${fmtTL(b)}`);
+  // Bu ayardan önce kaydedilmiş hesaplayıcı ayarlarında alan yoksa varsayılan kullanılır.
+  const eskiAlinmazTutar = () => hesapAyar().eskiAlinmaz ?? VARSAYILAN_HESAP.eskiAlinmaz;
   const CALC_NOT = "Tahmini fiyattır; kesin fiyat keşiften sonra verilir. Keşifte gaz kaçağı veya menfez gibi ek bir iş çıkarsa ayrıca fiyatlandırılır.";
   let calcObserver = null;
 
@@ -1644,13 +1688,13 @@
       ek += e.fiyat;
       lines.push({ ad: e.ad, tutar: "+" + fmtTL(e.fiyat) });
     }
-    const eski = ayar.eskiKombi[calc.eski] || null;
-    if (eski) lines.push({ ad: "Eski kombi (düşülür)", tutar: "−" + aralikTL(eski.min, eski.max), cls: "minus" });
-    return {
-      p, v, base, lines, eksik,
-      min: base == null ? null : base + ek - (eski?.max || 0),
-      max: base == null ? null : base + ek - (eski?.min || 0)
-    };
+    if (calc.eskiAlinacak) {
+      lines.push({ ad: "Eski kombi alınacak", tutar: "fiyata dahil" });
+    } else if (eskiAlinmazTutar()) {
+      ek += eskiAlinmazTutar();
+      lines.push({ ad: "Eski kombi alınmayacak", tutar: "+" + fmtTL(eskiAlinmazTutar()) });
+    }
+    return { p, v, base, lines, eksik, toplam: base == null ? null : base + ek };
   }
 
   function seg(options, value, onChange) {
@@ -1686,7 +1730,7 @@
 
     if (isPatron()) {
       const note = el("div", "boss-only");
-      note.append(el("span", "tag", "Yalnız patron görür"), el("span", null, "Konum ücretleri, ek iş fiyatları ve eski kombi aralıkları ayarlanabilir."));
+      note.append(el("span", "tag", "Yalnız patron görür"), el("span", null, "Konum ücretleri, ek iş fiyatları ve eski kombi alınmazsa eklenecek tutar ayarlanabilir."));
       const missing = ayar.ekler.filter((e) => e.fiyat == null).map((e) => e.ad);
       if (missing.length) {
         note.classList.add("warn");
@@ -1701,7 +1745,6 @@
       return sec;
     }
     if (!ayar.konumlar.some((k) => k.ad === calc.konum)) calc.konum = ayar.konumlar.find((k) => !k.ucret)?.ad || ayar.konumlar[0]?.ad;
-    if (calc.eski >= ayar.eskiKombi.length) calc.eski = -1;
 
     const grid = el("div", "calc-grid");
     const form = el("div", "calc-form glass");
@@ -1772,10 +1815,10 @@
     form.append(question(n++, "Konum (ilçe)", konum,
       el("div", "q-hint", "Dükkân Fatih'te; ücret git-gel toplamıdır.")));
 
-    form.append(question(n++, "Eski kombi var mı? Değeri ne kadar?",
-      seg([[-1, "Eski kombi yok"], ...ayar.eskiKombi.map((r, i) => [i, aralikTL(r.min, r.max)])], calc.eski,
-        (val) => { calc.eski = val; update(); }),
-      el("div", "q-hint", "Eski kombinin değeri toplamdan düşülür; genelde 1.500–2.000 ₺.")));
+    form.append(question(n++, "Eski kombi alınacak mı?",
+      seg([[true, "Evet, alınacak"], [false, "Hayır", "+" + fmtTL(eskiAlinmazTutar())]], calc.eskiAlinacak,
+        (val) => { calc.eskiAlinacak = val; update(); }),
+      el("div", "q-hint", "Listedeki fiyatlar eski kombiyi aldığımız varsayımıyla verilir. Alınmayacaksa fiyata eklenir.")));
 
     for (const e of ayar.ekler) {
       form.append(question(n++, e.soru,
@@ -1810,12 +1853,12 @@
     function update() {
       const r = calcResult();
       const odeme = ODEMELER.find(([k]) => k === calc.odeme)[1];
-      const total = r.min == null ? "Fiyat sorunuz" : aralikTL(r.min, r.max);
+      const total = r.toplam == null ? "Fiyat sorunuz" : fmtTL(r.toplam);
       const dahil = db.kategoriler?.kombi?.dahil;
       sum.replaceChildren(
         el("div", "p-lbl", "Tahmini toplam"),
-        el("div", r.min == null ? "p-none" : "p-val", total),
-        el("div", "sum-pay", odeme + (r.min !== r.max ? " · eski kombinin değerine göre" : "")));
+        el("div", r.toplam == null ? "p-none" : "p-val", total),
+        el("div", "sum-pay", odeme));
       const lines = el("div", "sum-lines");
       const kombi = el("div", "sum-line");
       kombi.append(el("span", null, `${r.p.marka} ${r.p.model} · ${r.v.etiket}`), el("b", null, r.base != null ? fmtTL(r.base) : "fiyat yok"));
@@ -1838,13 +1881,13 @@
       actions.append(
         btn("Özeti kopyala", "small primary", () => kopyala(metin(r, total, odeme, dahil))),
         btn("Sıfırla", "small", () => {
-          Object.assign(calc, { odeme: "nakit", konum: "Fatih", eski: -1, ekler: {} });
+          Object.assign(calc, { odeme: "nakit", konum: "Fatih", eskiAlinacak: true, ekler: {} });
           render();
         }));
       sum.append(actions);
 
       const left = el("div");
-      left.append(el("div", "p-lbl", "Tahmini toplam"), el("div", r.min == null ? "p-none" : "p-val", total));
+      left.append(el("div", "p-lbl", "Tahmini toplam"), el("div", r.toplam == null ? "p-none" : "p-val", total));
       bar.replaceChildren(left, btn("Özete git", "small", () => sum.scrollIntoView({ behavior: "smooth", block: "start" })));
     }
     update();
@@ -1888,17 +1931,10 @@
     return row;
   }
 
-  function eskiRow(r = {}) {
-    const row = el("div", "eski-row");
-    row.append(numInput(r.min, "en az ₺", "En az"), el("span", "muted", "–"), numInput(r.max, "en çok ₺", "En çok"),
-      btn("Sil", "small danger", () => row.remove()));
-    return row;
-  }
-
   function openCalcSettings() {
     const a = hesapAyar();
     $("ekRows").replaceChildren(...a.ekler.map((e) => ekRow(e)));
-    $("eskiRows").replaceChildren(...a.eskiKombi.map((r) => eskiRow(r)));
+    $("cEskiAlinmaz").value = fmtNum(eskiAlinmazTutar());
     $("konumRows").replaceChildren(...[...a.konumlar].sort((x, y) => trSort(x.ad, y.ad)).map((k) => {
       const row = el("label", "konum-row");
       const i = numInput(k.ucret, "0");
@@ -1914,11 +1950,6 @@
   $("ekAddBtn").addEventListener("click", () => {
     const r = ekRow();
     $("ekRows").append(r);
-    r.querySelector("input").focus();
-  });
-  $("eskiAddBtn").addEventListener("click", () => {
-    const r = eskiRow();
-    $("eskiRows").append(r);
     r.querySelector("input").focus();
   });
   $("calcForm").addEventListener("keydown", (e) => {
@@ -1942,16 +1973,8 @@
       ekler.push({ id: row.dataset.id, soru, ad: ad || soru.replace(/\s*\?$/, ""), fiyat });
     }
 
-    const eskiKombi = [];
-    for (const row of $("eskiRows").children) {
-      const [a, b] = [...row.querySelectorAll("input")].map((i) => parseNum(i.value));
-      if (a == null && b == null) continue;
-      if (Number.isNaN(a) || Number.isNaN(b)) return fail("Eski kombi tutarları sayı olmalı.");
-      const lo = a ?? b;
-      const hi = b ?? a;
-      eskiKombi.push({ min: Math.min(lo, hi), max: Math.max(lo, hi) });
-    }
-    eskiKombi.sort((x, y) => x.min - y.min);
+    const eskiAlinmaz = parseNum($("cEskiAlinmaz").value);
+    if (Number.isNaN(eskiAlinmaz)) return fail("Eski kombi tutarı sayı olmalı.");
 
     const konumlar = [];
     for (const i of $("konumRows").querySelectorAll("input")) {
@@ -1961,7 +1984,7 @@
     }
 
     const next = structuredClone(db);
-    next.hesaplayici = { konumlar, eskiKombi, ekler };
+    next.hesaplayici = { konumlar, eskiAlinmaz: eskiAlinmaz ?? 0, ekler };
     guarded($("calcSaveBtn"), $("calcError"), async () => {
       await publish(next, { ...session }, "Fiyat listesi güncellendi");
       calcDialog.close();

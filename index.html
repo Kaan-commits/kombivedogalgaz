@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#060d17">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
   :root{
     --bg:#060d17;
@@ -38,10 +38,11 @@
     line-height:1.65;
     -webkit-font-smoothing:antialiased;
     overflow-x:hidden;
+    position:relative;
   }
-  /* İnce ızgara dokusu */
+  /* İnce ızgara dokusu (sadece sayfa başında; fixed + maske eski bilgisayarlarda kaydırmayı yavaşlatıyordu) */
   body::before{
-    content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    content:"";position:absolute;top:0;left:0;right:0;height:100vh;z-index:-1;pointer-events:none;
     background-image:
       linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
       linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
@@ -61,13 +62,11 @@
   /* ---------- Header ---------- */
   header{
     position:fixed;top:0;left:0;right:0;z-index:50;
-    transition:background .3s, border-color .3s, backdrop-filter .3s;
+    transition:background .3s, border-color .3s;
     border-bottom:1px solid transparent;
   }
   header.scrolled{
-    background:rgba(6,13,23,.72);
-    backdrop-filter:blur(16px) saturate(140%);
-    -webkit-backdrop-filter:blur(16px) saturate(140%);
+    background:rgba(6,13,23,.95);
     border-bottom-color:var(--stroke);
   }
   .nav{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 0;}
@@ -117,7 +116,7 @@
     min-height:100vh;display:flex;align-items:center;
     padding:140px 0 90px;text-align:center;
   }
-  .orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;}
+  .orb{position:absolute;border-radius:50%;pointer-events:none;}
 
   /* Sağ altta başa dön butonu */
   .to-top{
@@ -134,13 +133,11 @@
 
   .orb.o2{
     width:420px;height:420px;right:-120px;top:-80px;
-    background:radial-gradient(circle,rgba(59,143,240,.35),transparent 65%);
-    animation:float 16s ease-in-out infinite;
+    background:radial-gradient(circle,rgba(59,143,240,.28),transparent 70%);
   }
   .orb.o3{
     width:380px;height:380px;left:-140px;bottom:-60px;
-    background:radial-gradient(circle,rgba(255,162,76,.22),transparent 65%);
-    animation:float 18s ease-in-out infinite reverse;
+    background:radial-gradient(circle,rgba(255,162,76,.18),transparent 70%);
   }
   .hero .wrap{position:relative;z-index:1;}
   .eyebrow{
@@ -148,7 +145,6 @@
     background:var(--glass);border:1px solid var(--stroke-2);
     padding:7px 16px 7px 8px;border-radius:40px;font-size:.78rem;font-weight:700;
     letter-spacing:.8px;color:#d6e1ec;margin-bottom:28px;
-    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   }
   .eyebrow .dot{
     width:22px;height:22px;border-radius:50%;background:var(--grad);
@@ -172,7 +168,6 @@
   .btn-ghost{
     border:1px solid var(--stroke-2);color:var(--text);padding:16px 30px;border-radius:40px;
     text-decoration:none;font-weight:700;background:var(--glass);
-    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
     transition:background .2s, border-color .2s;
   }
   .btn-ghost:hover{background:var(--glass-2);border-color:rgba(255,162,76,.5);}
@@ -184,7 +179,6 @@
     position:relative;text-align:left;
     background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
     border:1px solid var(--stroke);border-radius:var(--radius);padding:22px 22px 20px;
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
     transition:transform .3s, border-color .3s;
   }
   .stat-card:hover{transform:translateY(-4px);border-color:rgba(255,162,76,.4);}
@@ -205,6 +199,7 @@
     background:rgba(10,21,34,.55);overflow:hidden;padding:18px 0;
   }
   .marquee-track{display:flex;width:max-content;animation:marquee 32s linear infinite;}
+  .marquee.paused .marquee-track{animation-play-state:paused;}
   .marquee-track span{
     display:inline-flex;align-items:center;gap:28px;padding-right:28px;
     font-weight:800;font-size:1.05rem;letter-spacing:1px;text-transform:uppercase;
@@ -234,9 +229,8 @@
   .glass{
     position:relative;overflow:hidden;
     background:linear-gradient(180deg,rgba(18,32,50,.82),rgba(10,21,34,.88));
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
     border:1px solid var(--stroke);border-radius:var(--radius);
-    transition:transform .35s cubic-bezier(.2,.8,.2,1), border-color .35s, box-shadow .35s;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1), border-color .35s;
   }
   .glass::before{
     content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;
@@ -276,7 +270,6 @@
   .checklist li{
     display:flex;gap:14px;align-items:center;font-size:.95rem;font-weight:600;
     padding:14px 18px;border-radius:14px;background:rgba(14,27,43,.82);border:1px solid var(--stroke);
-    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
     transition:border-color .25s, transform .25s;
   }
   .checklist li:hover{border-color:rgba(255,162,76,.4);transform:translateX(4px);}
@@ -301,7 +294,6 @@
   .note{
     max-width:820px;margin:40px auto 0;text-align:center;color:var(--muted);
     font-size:.88rem;background:rgba(14,27,43,.82);border:1px dashed var(--stroke-2);
-    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
     border-radius:16px;padding:18px 24px;
   }
 
@@ -411,10 +403,6 @@
   footer a:hover{color:var(--flame-2);}
 
   /* ---------- Animasyonlar ---------- */
-  @keyframes float{
-    0%,100%{transform:translate(0,0) scale(1);}
-    50%{transform:translate(-40px,30px) scale(1.1);}
-  }
   @keyframes rise{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:none;}}
   @keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
   @keyframes scrolldot{0%{opacity:0;transform:translateY(0);}40%{opacity:1;}100%{opacity:0;transform:translateY(14px);}}
@@ -445,7 +433,7 @@
     nav.links{
       position:absolute;top:100%;left:16px;right:16px;
       flex-direction:column;gap:0;padding:0;border-radius:16px;
-      background:rgba(10,21,34,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+      background:rgba(10,21,34,.96);
       max-height:0;overflow:hidden;opacity:0;border-color:transparent;
       transition:max-height .3s ease, opacity .3s, padding .3s;
     }
@@ -856,12 +844,28 @@
 
   // Kartlarda imleci takip eden ışık
   document.querySelectorAll('.glass').forEach(function(card){
+    var last = null, queued = false;
     card.addEventListener('pointermove', function(e){
-      var r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      if (e.pointerType !== 'mouse') return;
+      last = e;
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function(){
+        queued = false;
+        var r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (last.clientX - r.left) + 'px');
+        card.style.setProperty('--my', (last.clientY - r.top) + 'px');
+      });
     });
   });
+
+  // Kayan yazı sadece ekrandayken çalışır
+  if ('IntersectionObserver' in window) {
+    var marquee = document.querySelector('.marquee');
+    new IntersectionObserver(function(entries){
+      marquee.classList.toggle('paused', !entries[0].isIntersecting);
+    }).observe(marquee);
+  }
 
   // Kaydırınca beliren öğeler
   if ('IntersectionObserver' in window) {

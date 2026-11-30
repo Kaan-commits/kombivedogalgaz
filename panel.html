@@ -1940,6 +1940,8 @@
   const petekFiyatlari = () => (hesapAyar().petek ?? VARSAYILAN_HESAP.petek).filter((x) => x.metre > 0);
   const petekAd = (x) => x.ad + (x.yukseklik ? ` (${fmtNum(x.yukseklik)} cm)` : "");
   const PETEK_OLCU = [40, 50, 60, 80, 100, 120, 140, 160, 180, 200];
+  // Kartlı petek fiyatı henüz belirlenmedi; fiyatlar nakit ve montajsız.
+  const PETEK_NOT = "Nakit fiyattır; montaj dahil değildir.";
   const petekCalc = { satirlar: [{ cm: 100, adet: 1 }] };   // sadece bu ekranda tutulur
 
   function petekSection() {
@@ -2013,7 +2015,7 @@
       const metre = gecerli.reduce((n, r) => n + r.metre, 0);
       const adet = gecerli.reduce((n, r) => n + r.adet, 0);
       const toplamlar = fiyatlar.map((x) => [x, metre * x.metre]);
-      sum.replaceChildren(el("div", "p-lbl", "Toplam"),
+      sum.replaceChildren(el("div", "p-lbl", "Toplam · nakit, montaj hariç"),
         el("div", "sum-pay", metre ? `${fmtNum(metre)} metre · ${adet} petek` : "Uzunluk ve adet girin"));
       const lines = el("div", "sum-lines");
       for (const [x, t] of toplamlar) {
@@ -2021,7 +2023,9 @@
         l.append(el("span", null, petekAd(x)), el("b", null, metre ? fmtTL(t) : "—"));
         lines.append(l);
       }
-      sum.append(lines, el("div", "sum-note", "Fiyat = uzunluk × adet × metre fiyatı. " + CALC_NOT));
+      sum.append(lines,
+        el("div", "q-hint warn", "Montaj dahil değildir. Kartlı ödeme fiyatı henüz belirlenmedi."),
+        el("div", "sum-note", "Fiyat = uzunluk × adet × metre fiyatı. " + CALC_NOT));
       if (metre) {
         const actions = el("div", "sum-actions");
         actions.append(btn("Özeti kopyala", "small primary", () => kopyala([
@@ -2029,6 +2033,7 @@
           ...gecerli.map((r) => `${fmtNum(r.cm)} cm × ${r.adet} adet`),
           `Toplam: ${fmtNum(metre)} metre (${adet} petek)`,
           ...toplamlar.map(([x, t]) => `${petekAd(x)}: ${fmtTL(t)}`),
+          PETEK_NOT,
           CALC_NOT
         ].join("\n"))));
         sum.append(actions);
